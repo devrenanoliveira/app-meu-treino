@@ -77,7 +77,17 @@
 
   function entries(key) { return state.logs[key] || []; }
   function todayEntry(key) { var t = todayISO(), a = entries(key); for (var i = 0; i < a.length; i++) if (a[i].d === t) return a[i]; return null; }
-  function prevEntry(key) { var t = todayISO(), a = entries(key); for (var i = a.length - 1; i >= 0; i--) if (a[i].d !== t) return a[i]; return null; }
+  /* Última vez do exercício: primeiro neste dia; se não houver, a mais recente do mesmo exercício em qualquer outro dia (vale para trocas). */
+  function prevEntry(key) {
+    var t = todayISO(), a = entries(key), i;
+    for (i = a.length - 1; i >= 0; i--) if (a[i].d !== t) return a[i];
+    var id = key.split(":")[1], best = null;
+    Object.keys(state.logs).forEach(function (k) {
+      if (k === key || k.split(":")[1] !== id) return;
+      state.logs[k].forEach(function (e) { if (e.d !== t && (!best || e.d > best.d)) best = e; });
+    });
+    return best;
+  }
   function findDay(id) { return PLAN.filter(function (x) { return x.id === id; })[0]; }
 
   var toastTimer;
