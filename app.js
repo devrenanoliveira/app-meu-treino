@@ -577,7 +577,9 @@
   function suggestion(pe, topR) {
     if (!pe || !topR) return null;
     var w = pe.w || "", n = num(w);
-    if (allReached(pe, topR) && !isNaN(n)) {
+    /* Só sugere subir depois de 1 semana na mesma carga (6 dias aceita treino um dia antes). */
+    var dias = (new Date(todayISO() + "T12:00:00") - new Date(pe.d + "T12:00:00")) / 864e5;
+    if (allReached(pe, topR) && !isNaN(n) && dias >= 6) {
       var inc = /placa/i.test(w) ? 1 : /lado/i.test(w) ? 2.5 : 2;
       return { up: true, w: w.replace(/\d+([.,]\d+)?/, fmtNum(n + inc)) };
     }
