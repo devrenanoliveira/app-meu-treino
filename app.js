@@ -88,6 +88,48 @@
     });
     return best;
   }
+  /* Registros do mesmo exercício em qualquer dia. */
+  function allEntries(key) {
+    var id = key.split(":")[1], out = [];
+    Object.keys(state.logs).forEach(function (k) { if (k.split(":")[1] === id) out = out.concat(state.logs[k]); });
+    return out;
+  }
+  /* 1RM estimado (Epley) da melhor série; u é a unidade, para não comparar kg com placas. */
+  function e1rm(e) {
+    var best = 0, u = "";
+    (e.s && e.s.length ? e.s : [{ w: e.w, r: e.rm || e.r }]).forEach(function (x) {
+      var w = num(x.w), r = num(x.r), v = w * (1 + r / 30);
+      if (w > 0 && r > 0 && v > best) { best = v; u = String(x.w).replace(/^\s*\d+([.,]\d+)?\s*/, "").trim(); }
+    });
+    return { v: Math.round(best * 10) / 10, u: u };
+  }
+  /* Recorde: 1RM estimado maior que todo o histórico anterior na mesma unidade (precisa haver histórico). */
+  function prInfo(key, entry) {
+    var n = e1rm(entry), best = 0;
+    if (!n.v) return null;
+    allEntries(key).forEach(function (e) { if (e.d !== entry.d) { var o = e1rm(e); if (o.u === n.u && o.v > best) best = o.v; } });
+    return best && n.v > best ? n : null;
+  }
+  /* Estagnação: as 3 últimas sessões (antes de hoje) sem melhora do 1RM estimado, em pelo menos 14 dias. */
+  function stagnant(key) {
+    var t0 = todayISO(), a = entries(key).filter(function (e) { return e.d !== t0; }).slice(-3);
+    if (a.length < 3 || (new Date(a[2].d + "T12:00:00") - new Date(a[0].d + "T12:00:00")) / 864e5 < 14) return false;
+    var f = e1rm(a[0]), l1 = e1rm(a[1]), l2 = e1rm(a[2]);
+    return f.v > 0 && f.u === l1.u && f.u === l2.u && l1.v <= f.v && l2.v <= f.v;
+  }
+  /* Volume dos registros de hoje em kg; "por lado" conta os dois lados, placas ficam de fora (peso da placa é desconhecido). */
+  function dayVolume(day) {
+    var v = 0;
+    day.items.forEach(function (it) {
+      var te = todayEntry(day.id + ":" + it[0]);
+      if (te && te.s) te.s.forEach(function (x) {
+        var w = num(x.w), r = num(x.r);
+        if (w > 0 && r > 0 && /kg/i.test(x.w) && !/placa/i.test(x.w)) v += w * r * (/lado/i.test(x.w) ? 2 : 1);
+        else if (w > 0 && r > 0 && !/[a-z]/i.test(String(x.w).replace(/\d|[.,\s]/g, ""))) v += w * r;
+      });
+    });
+    return Math.round(v);
+  }
   function findDay(id) { return PLAN.filter(function (x) { return x.id === id; })[0]; }
 
   var toastTimer;
@@ -655,6 +697,7 @@
       var sg = suggestion(pe, topR);
       if (sg && sg.up) h += '<div class="sug up">Você bateu ' + topR + ' reps em todas as séries. Sugestão: <b>' + esc(sg.w) + '</b> <button class="btn small" data-usesug="' + esc(sg.w) + '">Usar</button></div>';
       else if (sg && topR) h += '<div class="sug">Mantenha <b>' + esc(sg.w) + "</b> e busque " + topR + " reps em todas as séries.</div>";
+      if (stagnant(key)) h += '<div class="sug">Sem evolução nas últimas 3 sessões. Considere um deload: use cerca de 10% menos de carga por uma semana e volte a subir depois.</div>';
     }
     h += '<div class="sin-h"><span></span><span>Carga</span><span>Reps</span></div>';
     for (var i = 0; i < total; i++) {
@@ -740,6 +783,8 @@
   function updateChip(day) {
     var el = $("chip-done");
     if (el) el.textContent = doneCount(day) + "/" + day.items.length + " salvos hoje";
+    var vol = dayVolume(day), ve = $("chip-vol");
+    if (ve) { ve.style.display = vol ? "" : "none"; ve.textContent = "Volume " + vol.toLocaleString("pt-BR") + " kg"; }
   }
 
   function renderDay() {
@@ -754,7 +799,7 @@
     var html = '<div class="' + day.c + '">' +
       '<div class="day-head"><div><h2>' + day.title + '</h2><div class="sub">' + day.sub + "</div></div>" +
       '<div class="chips"><span class="chip">' + total + ' séries</span><span class="chip">~' + Math.round(total * 3.2) + ' min</span>' +
-      '<span class="chip on" id="chip-done"></span></div></div>';
+      '<span class="chip on" id="chip-done"></span><span class="chip" id="chip-vol" style="display:none"></span></div></div>';
     if (!sess) html += '<div style="margin-top:12px"><button class="btn primary big" id="start">Iniciar treino</button></div>';
     html += '<div class="stepper" id="stepper"></div>';
     html += '<div class="pos">Exercício ' + (idx + 1) + " de " + day.items.length + "</div>";
@@ -802,6 +847,7 @@
       var bsets = c.b.map(function (x, q) { var on = c.t === "biall" || q === c.b.length - 1; return on ? { w: x.w.trim(), r: x.r.trim() } : { w: "", r: "" }; });
       if (c.bx.trim() || bsets.some(function (x) { return x.w || x.r; })) entry.bs = { x: c.bx.trim(), s: bsets };
     }
+    var pr = prInfo(key, entry);
     for (var i = 0; i < list.length; i++) if (list[i].d === t) { list[i] = entry; found = true; }
     if (!found) list.push(entry);
     list.sort(function (a, b) { return a.d < b.d ? -1 : a.d > b.d ? 1 : 0; });
@@ -811,7 +857,7 @@
     guideOpen = card.querySelector("details.how").open;
     renderDay();
     if (sess) tick();
-    toast("Salvo");
+    toast(pr ? "Salvo. Novo recorde! 1RM estimado: " + fmtNum(pr.v) + (pr.u ? " " + pr.u : "") : "Salvo");
   }
 
   /* ---------- histórico ---------- */
@@ -855,6 +901,8 @@
       var br = 0, brd = "";
       list.forEach(function (e) { if (bestReps(e) >= br) { br = bestReps(e); brd = e.d; } });
       h += '<div class="rec">Recorde de carga: <b>' + fmtNum(rec.v) + "</b> (" + fmt(rec.d) + ")" + (br ? " · Mais reps: <b>" + br + "</b> (" + fmt(brd) + ")" : "") + "</div>";
+      var rp = list.map(function (e) { return { d: e.d, v: e1rm(e).v }; }).filter(function (p) { return p.v > 0; });
+      if (rp.length > 1) h += '<div class="rec">1RM estimado: <b>' + fmtNum(rp[rp.length - 1].v) + "</b> · melhor <b>" + fmtNum(Math.max.apply(null, rp.map(function (p) { return p.v; }))) + "</b></div>" + lineChart(rp);
     }
     return h;
   }
