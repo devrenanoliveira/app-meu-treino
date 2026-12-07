@@ -616,12 +616,14 @@
     }
     return num(e.r) >= topR;
   }
-  function suggestion(pe, topR) {
+  /* Sobe a carga só depois de 2 sessões seguidas com a mesma carga (em qualquer dia) e reps batidas na última. */
+  function suggestion(key, topR) {
+    var t0 = todayISO(), a = allEntries(key).filter(function (x) { return x.d !== t0; }).sort(function (x, y) { return x.d < y.d ? -1 : x.d > y.d ? 1 : 0; });
+    var pe = a[a.length - 1], ant = a[a.length - 2];
     if (!pe || !topR) return null;
-    var w = pe.w || "", n = num(w);
-    /* Só sugere subir depois de 1 semana na mesma carga (6 dias aceita treino um dia antes). */
-    var dias = (new Date(todayISO() + "T12:00:00") - new Date(pe.d + "T12:00:00")) / 864e5;
-    if (allReached(pe, topR) && !isNaN(n) && dias >= 6) {
+    var w = pe.w || "", n = num(w), unit = function (s) { return String(s).replace(/[\d.,\s]/g, ""); };
+    if (allReached(pe, topR) && !isNaN(n)) {
+      if (!ant || num(ant.w) !== n || unit(ant.w) !== unit(w)) return { up: false, wait: true, w: w };
       var inc = /placa/i.test(w) ? 1 : /lado/i.test(w) ? 2.5 : 2;
       return { up: true, w: w.replace(/\d+([.,]\d+)?/, fmtNum(n + inc)) };
     }
@@ -694,8 +696,9 @@
     h += '<div class="log">';
     if (pe) {
       h += '<div class="last">Última vez (' + fmt(pe.d) + "): " + esc(fmtSets(pe)) + (pe.n ? " · " + esc(pe.n) : "") + "</div>";
-      var sg = suggestion(pe, topR);
+      var sg = suggestion(key, topR);
       if (sg && sg.up) h += '<div class="sug up">Você bateu ' + topR + ' reps em todas as séries. Sugestão: <b>' + esc(sg.w) + '</b> <button class="btn small" data-usesug="' + esc(sg.w) + '">Usar</button></div>';
+      else if (sg && sg.wait) h += '<div class="sug">Você bateu ' + topR + ' reps. Repita <b>' + esc(sg.w) + "</b> mais uma sessão antes de subir a carga.</div>";
       else if (sg && topR) h += '<div class="sug">Mantenha <b>' + esc(sg.w) + "</b> e busque " + topR + " reps em todas as séries.</div>";
       if (stagnant(key)) h += '<div class="sug">Sem evolução nas últimas 3 sessões. Considere um deload: use cerca de 10% menos de carga por uma semana e volte a subir depois.</div>';
     }
