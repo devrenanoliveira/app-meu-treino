@@ -225,6 +225,42 @@ var EX = {
     e: "Parece abrir os braços para trás, como se quisesse juntar as escápulas com os cotovelos para fora.",
     x: "Puxar com o bíceps ou balançar o tronco. Cotovelos para baixo transformam em remada de costas e tiram o foco do ombro posterior."
   },
+  "crunch-polia": {
+    n: "Crunch na polia", m: "Reto abdominal",
+    s: ["Ajoelhe de frente para a polia alta, segurando a corda junto à cabeça.",
+        "Quadril parado e coluna neutra.",
+        "Enrole o tronco levando os cotovelos em direção aos joelhos, contraindo o abdômen.",
+        "Volte devagar, sem deixar o peso puxar o corpo para cima."],
+    e: "Pense em aproximar as costelas do quadril, como se fechasse o corpo em concha.",
+    x: "Puxar com os braços ou sentar o quadril em direção aos calcanhares, o que tira o foco do abdômen."
+  },
+  "elevacao-pernas": {
+    n: "Elevação de pernas", m: "Reto abdominal, parte baixa",
+    s: ["Deitado no chão ou pendurado na barra, com as costas firmes (lombar encostada).",
+        "Suba as pernas juntas, com os joelhos levemente flexionados, até o quadril sair um pouco do chão ou da linha da barra.",
+        "Controle a volta sem deixar a lombar descolar.",
+        "Se estiver fácil, estenda mais as pernas ou segure um peso entre os pés."],
+    e: "Pense em levar os joelhos em direção ao peito enrolando o quadril, e não só levantar as pernas.",
+    x: "Balançar o corpo para ganhar impulso ou arquear a lombar na descida."
+  },
+  "flexao-lateral": {
+    n: "Flexão lateral com halter", m: "Abdominal oblíquo (lateral)",
+    s: ["Em pé, com um halter em uma das mãos e a outra mão atrás da cabeça.",
+        "Incline o tronco para o lado do halter, alongando o oblíquo.",
+        "Suba contraindo o lado oposto, sem girar o tronco.",
+        "Termine todas as repetições de um lado antes de trocar."],
+    e: "Pense em aproximar a axila do quadril, sem girar o corpo.",
+    x: "Usar carga demais e balançar o corpo, ou girar o tronco em vez de inclinar."
+  },
+  "woodchop-polia": {
+    n: "Rotação na polia (woodchop)", m: "Abdominal oblíquo (lateral)",
+    s: ["Em pé, de lado para a polia, segurando a manopla com as duas mãos.",
+        "Puxe em diagonal, do alto para baixo (ou de baixo para cima), girando o tronco com os braços quase estendidos.",
+        "Quadril firme e pés fixos.",
+        "Volte devagar e repita todas as reps de um lado antes de trocar."],
+    e: "Parece cortar lenha: o movimento nasce no tronco, não nos braços.",
+    x: "Puxar com os braços, balançar o quadril ou deixar o peso encostar na pilha entre as reps."
+  },
   "crucifixo-inverso": {
     n: "Crucifixo inverso", m: "Ombro posterior, parte alta das costas",
     s: ["Na máquina (peck deck invertido) ou com halteres, inclinado à frente.",
@@ -370,16 +406,16 @@ var DAYS = [
     ["voador", "3x10-12", { d: "23/11", w: "9 placas", r: "", n: "drop na última" }],
     ["des-halt", "3x8-10", { d: "23/11", w: "10 placas", r: "10", n: "drop na última" }],
     ["elev-lat", "3x12-15", { d: "23/11", w: "14 kg", r: "10", n: "drop na última" }],
-    ["triceps-polia", "3x10-12", { d: "23/11", w: "12 placas", r: "10", n: "drop na última" }] ] },
+    ["triceps-polia", "3x10-12", { d: "23/11", w: "12 placas", r: "10", n: "drop na última" }], ["crunch-polia", "3x10-12"], ["elevacao-pernas", "3x10-15"] ] },
   { id: "ter", d: "Ter", t: "Pull", l: "A", c: "pull", title: "Terça · Pull A", sub: "Puxada como exercício principal", items: [
     ["puxada", "3x6-10"], ["remada-horiz", "3x8-10"], ["remada-unilat", "3x10-12"], ["crucifixo-inverso", "3x12-15"], ["rosca-direta", "3x8-10"], ["rosca-martelo", "3x10-12"] ] },
   { id: "qua", d: "Qua", t: "Legs", l: "Pesado", c: "legs", title: "Quarta · Legs A", sub: "Dia pesado", items: [
-    ["agachamento", "3x6-8"], ["stiff", "3x8-10"], ["extensora", "3x10-12"], ["mesa-flexora", "3x10-12"], ["adutora", "3x12-15"], ["panturrilha-pe", "4x12-15"], ["abdominal", "3x12-15"] ] },
+    ["agachamento", "3x6-8"], ["stiff", "3x8-10"], ["extensora", "3x10-12"], ["mesa-flexora", "3x10-12"], ["adutora", "3x12-15"], ["panturrilha-pe", "4x12-15"] ] },
   { id: "qui", d: "Qui", t: "Push", l: "Leve", c: "push", title: "Quinta · Push B", sub: "Outros ângulos e mais repetições", items: [
-    ["supino-inc-barra", "3x8-10"], ["supino-reto-halt", "3x10-12"], ["crossover-polia", "3x12-15"], ["des-maq", "3x10-12"], ["elev-lat-polia", "3x12-15"], ["triceps-testa", "3x10-12"] ] },
+    ["supino-inc-barra", "3x8-10"], ["supino-reto-halt", "3x10-12"], ["crossover-polia", "3x12-15"], ["des-maq", "3x10-12"], ["elev-lat-polia", "3x12-15"], ["triceps-testa", "3x10-12"], ["crunch-polia", "3x10-12"], ["elevacao-pernas", "3x10-15"] ] },
   { id: "sex", d: "Sex", t: "Pull", l: "B", c: "pull", title: "Sexta · Pull B", sub: "Remada horizontal como exercício principal", items: [
     ["remada-horiz", "3x6-8"], ["puxada-neutra", "3x10-12"], ["remada-curvada", "2x10-12"], ["crucifixo-inverso", "3x12-15"], ["rosca-alternada", "3x10-12"], ["rosca-martelo", "3x10-12"] ] },
   { id: "sab", d: "Sáb", t: "Legs", l: "Leve", c: "legs", title: "Sábado · Legs B", sub: "Mais repetições, menos carga", items: [
-    ["leg-press", "3x10-12"], ["afundo", "3x10-12 por perna"], ["mesa-flexora", "3x10-12"], ["extensora", "2x12-15"], ["abdutora", "3x12-15"], ["panturrilha-sentado", "4x12-15"], ["abdominal", "3x12-15"] ] },
+    ["leg-press", "3x10-12"], ["afundo", "3x10-12 por perna"], ["mesa-flexora", "3x10-12"], ["extensora", "2x12-15"], ["abdutora", "3x12-15"], ["panturrilha-sentado", "4x12-15"], ["flexao-lateral", "3x10-12 por lado"], ["woodchop-polia", "3x10-12 por lado"] ] },
   { id: "dom", d: "Dom", t: "Off", l: "", c: "rest", title: "Domingo · Descanso", sub: "Recuperação", items: [] }
 ];
