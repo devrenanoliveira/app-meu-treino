@@ -616,9 +616,9 @@
     }
     return num(e.r) >= topR;
   }
-  /* Sobe a carga só depois de 2 sessões seguidas com a mesma carga (em qualquer dia) e reps batidas na última. */
+  /* Sobe a carga só depois de 2 sessões seguidas com a mesma carga, no mesmo dia da semana, e reps batidas na última. */
   function suggestion(key, topR) {
-    var t0 = todayISO(), a = allEntries(key).filter(function (x) { return x.d !== t0; }).sort(function (x, y) { return x.d < y.d ? -1 : x.d > y.d ? 1 : 0; });
+    var t0 = todayISO(), a = entries(key).filter(function (x) { return x.d !== t0; }).sort(function (x, y) { return x.d < y.d ? -1 : x.d > y.d ? 1 : 0; });
     var pe = a[a.length - 1], ant = a[a.length - 2];
     if (!pe || !topR) return null;
     var w = pe.w || "", n = num(w), unit = function (s) { return String(s).replace(/[\d.,\s]/g, ""); };
