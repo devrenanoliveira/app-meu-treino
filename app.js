@@ -116,7 +116,7 @@
     var best = 0, u = "";
     (e.s && e.s.length ? e.s : [{ w: e.w, r: e.rm || e.r }]).forEach(function (x) {
       var w = num(x.w), r = num(x.r), v = w * (1 + r / 30);
-      if (w > 0 && r > 0 && v > best) { best = v; u = String(x.w).replace(/^\s*\d+([.,]\d+)?\s*/, "").trim(); }
+      if (w > 0 && r > 0 && v > best) { best = v; u = String(x.w).replace(/^\s*\d+([.,]\d+)?\s*/, "").replace(/\s*por lado/i, "").trim(); }
     });
     return { v: Math.round(best * 10) / 10, u: u };
   }
@@ -638,7 +638,7 @@
     var t0 = todayISO(), a = entries(key).filter(function (x) { return x.d !== t0; }).sort(function (x, y) { return x.d < y.d ? -1 : x.d > y.d ? 1 : 0; });
     var pe = a[a.length - 1], ant = a[a.length - 2];
     if (!pe || !topR) return null;
-    var w = pe.w || "", n = num(w), unit = function (s) { return String(s).replace(/[\d.,\s]/g, ""); };
+    var w = pe.w || "", n = num(w), unit = function (s) { return String(s).replace(/[\d.,\s]/g, "").replace(/porlado/i, ""); };
     if (allReached(pe, topR) && !isNaN(n)) {
       if (!ant || num(ant.w) !== n || unit(ant.w) !== unit(w)) return { up: false, wait: true, w: w };
       var inc = /placa/i.test(w) ? 1 : /lado/i.test(w) ? 2.5 : 2;
