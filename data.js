@@ -401,8 +401,8 @@ var EX = {
 /* ---------- Treinos por dia ---------- */
 var DAYS = [
   { id: "seg", d: "Seg", t: "Push", l: "Pesado", c: "push", title: "Segunda · Push A", sub: "Dia pesado", items: [
+    ["supino-inc-barra", "3x8-10"],
     ["supino-reto", "3x6-8", { d: "23/11", w: "30 kg", r: "8", n: "drop na última" }],
-    ["supino-inc-halt", "3x8-10", { d: "23/11", w: "25 kg por lado", r: "10", n: "drop na última" }],
     ["voador", "3x10-12", { d: "23/11", w: "9 placas", r: "", n: "drop na última" }],
     ["des-halt", "3x8-10", { d: "23/11", w: "10 placas", r: "10", n: "drop na última" }],
     ["elev-lat", "3x12-15", { d: "23/11", w: "14 kg", r: "10", n: "drop na última" }],
@@ -412,7 +412,7 @@ var DAYS = [
   { id: "qua", d: "Qua", t: "Legs", l: "Pesado", c: "legs", title: "Quarta · Legs A", sub: "Dia pesado", items: [
     ["agachamento", "3x6-8"], ["stiff", "3x8-10"], ["extensora", "3x10-12"], ["mesa-flexora", "3x10-12"], ["adutora", "3x12-15"], ["panturrilha-pe", "4x12-15"] ] },
   { id: "qui", d: "Qui", t: "Push", l: "Leve", c: "push", title: "Quinta · Push B", sub: "Outros ângulos e mais repetições", items: [
-    ["supino-inc-barra", "3x8-10"], ["supino-reto-halt", "3x10-12"], ["crossover-polia", "3x12-15"], ["des-maq", "3x10-12"], ["elev-lat-polia", "3x12-15"], ["triceps-testa", "3x10-12"], ["crunch-polia", "3x10-12"], ["elevacao-pernas", "3x10-15"] ] },
+    ["supino-inc-barra", "3x8-10"], ["supino-reto", "3x10-12"], ["crossover-polia", "3x12-15"], ["des-maq", "3x10-12"], ["elev-lat-polia", "3x12-15"], ["triceps-testa", "3x10-12"], ["crunch-polia", "3x10-12"], ["elevacao-pernas", "3x10-15"] ] },
   { id: "sex", d: "Sex", t: "Pull", l: "B", c: "pull", title: "Sexta · Pull B", sub: "Remada horizontal como exercício principal", items: [
     ["remada-horiz", "3x6-8"], ["puxada-neutra", "3x10-12"], ["remada-curvada", "2x10-12"], ["crucifixo-inverso", "3x12-15"], ["rosca-alternada", "3x10-12"], ["rosca-martelo", "3x10-12"] ] },
   { id: "sab", d: "Sáb", t: "Legs", l: "Leve", c: "legs", title: "Sábado · Legs B", sub: "Mais repetições, menos carga", items: [

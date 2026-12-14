@@ -58,6 +58,23 @@
       });
     });
     if (!state.swaps || typeof state.swaps !== "object") state.swaps = { d: "", map: {} };
+    /* Migração única: os supinos sempre foram feitos com barra, então os registros de halteres passam para a barra. */
+    if (!state.mig) state.mig = {};
+    if (!state.mig.supinoBarra) {
+      ["seg", "qui"].forEach(function (day) {
+        [["supino-inc-halt", "supino-inc-barra"], ["supino-reto-halt", "supino-reto"]].forEach(function (m) {
+          var from = state.logs[day + ":" + m[0]], to = state.logs[day + ":" + m[1]] || [], have = {};
+          if (!from) return;
+          to.forEach(function (e) { have[e.d] = 1; });
+          from.forEach(function (e) { if (!have[e.d]) to.push(e); });
+          to.sort(function (a, b) { return a.d < b.d ? -1 : a.d > b.d ? 1 : 0; });
+          state.logs[day + ":" + m[1]] = to;
+          delete state.logs[day + ":" + m[0]];
+        });
+      });
+      state.mig.supinoBarra = 1;
+      persist(state);
+    }
   }
   fixState();
   /* PLAN é uma cópia do plano (DAYS) onde as trocas de exercício de hoje são aplicadas. */
