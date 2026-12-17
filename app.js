@@ -633,14 +633,18 @@
     }
     return num(e.r) >= topR;
   }
-  /* Sobe a carga só depois de 2 sessões seguidas com a mesma carga, no mesmo dia da semana, e reps batidas na última. */
+  /* Sobe a carga só depois de 2 semanas com a mesma carga (sessões de todos os dias em que o exercício aparece) e reps batidas na última. */
   function suggestion(key, topR) {
-    var t0 = todayISO(), a = entries(key).filter(function (x) { return x.d !== t0; }).sort(function (x, y) { return x.d < y.d ? -1 : x.d > y.d ? 1 : 0; });
-    var pe = a[a.length - 1], ant = a[a.length - 2];
+    var t0 = todayISO(), id = key.split(":")[1];
+    var need = 2 * Math.max(1, DAYS.filter(function (d) { return d.items.some(function (it) { return it[0] === id; }); }).length);
+    var a = allEntries(key).filter(function (x) { return x.d !== t0; }).sort(function (x, y) { return x.d < y.d ? -1 : x.d > y.d ? 1 : 0; });
+    var pe = a[a.length - 1];
     if (!pe || !topR) return null;
     var w = pe.w || "", n = num(w), unit = function (s) { return String(s).replace(/[\d.,\s]/g, "").replace(/porlado/i, ""); };
     if (allReached(pe, topR) && !isNaN(n)) {
-      if (!ant || num(ant.w) !== n || unit(ant.w) !== unit(w)) return { up: false, wait: true, w: w };
+      var same = 0;
+      for (var i = a.length - 1; i >= 0 && num(a[i].w) === n && unit(a[i].w) === unit(w); i--) same++;
+      if (same < need) return { up: false, wait: true, w: w, left: need - same };
       var inc = /placa/i.test(w) ? 1 : /lado/i.test(w) ? 2.5 : 2;
       return { up: true, w: w.replace(/\d+([.,]\d+)?/, fmtNum(n + inc)) };
     }
@@ -715,7 +719,7 @@
       h += '<div class="last">Última vez (' + fmt(pe.d) + "): " + esc(fmtSets(pe)) + (pe.n ? " · " + esc(pe.n) : "") + "</div>";
       var sg = suggestion(key, topR);
       if (sg && sg.up) h += '<div class="sug up">Você bateu ' + topR + ' reps em todas as séries. Sugestão: <b>' + esc(sg.w) + '</b> <button class="btn small" data-usesug="' + esc(sg.w) + '">Usar</button></div>';
-      else if (sg && sg.wait) h += '<div class="sug">Você bateu ' + topR + ' reps. Repita <b>' + esc(sg.w) + "</b> mais uma sessão antes de subir a carga.</div>";
+      else if (sg && sg.wait) h += '<div class="sug">Você bateu ' + topR + ' reps. Repita <b>' + esc(sg.w) + "</b> mais " + sg.left + (sg.left > 1 ? " sessões" : " sessão") + " antes de subir a carga.</div>";
       else if (sg && topR) h += '<div class="sug">Mantenha <b>' + esc(sg.w) + "</b> e busque " + topR + " reps em todas as séries.</div>";
       if (stagnant(key)) h += '<div class="sug">Sem evolução nas últimas 3 sessões. Considere um deload: use cerca de 10% menos de carga por uma semana e volte a subir depois.</div>';
     }
