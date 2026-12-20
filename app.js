@@ -626,29 +626,21 @@
     return t;
   }
   function bestReps(e) { return e.rm || num(e.r) || 0; }
-  function allReached(e, topR) {
-    if (e.s && e.s.length) {
-      var f = e.s.filter(function (x) { return x.r; });
-      return f.length === e.s.length && f.every(function (x) { return num(x.r) >= topR; });
-    }
-    return num(e.r) >= topR;
+  /* Método semanal + série a série: a faixa de reps vem do plano; a série 1 começa na maior carga da última sessão feita dentro da faixa. */
+  function rangeOf(str) { var m = /x(\d+)(?:-(\d+))?/.exec(str); return m ? { lo: parseInt(m[1], 10), hi: parseInt(m[2] || m[1], 10) } : null; }
+  function stepW(w, dir) {
+    var n = num(w), inc = /placa/i.test(w) ? 1 : /lado/i.test(w) ? 2.5 : 2;
+    return isNaN(n) ? w : String(w).replace(/\d+([.,]\d+)?/, fmtNum(Math.max(0, n + dir * inc)));
   }
-  /* Sobe a carga só depois de 2 semanas com a mesma carga (sessões de todos os dias em que o exercício aparece) e reps batidas na última. */
-  function suggestion(key, topR) {
-    var t0 = todayISO(), id = key.split(":")[1];
-    var need = 2 * Math.max(1, DAYS.filter(function (d) { return d.items.some(function (it) { return it[0] === id; }); }).length);
-    var a = allEntries(key).filter(function (x) { return x.d !== t0; }).sort(function (x, y) { return x.d < y.d ? -1 : x.d > y.d ? 1 : 0; });
-    var pe = a[a.length - 1];
-    if (!pe || !topR) return null;
-    var w = pe.w || "", n = num(w), unit = function (s) { return String(s).replace(/[\d.,\s]/g, "").replace(/porlado/i, ""); };
-    if (allReached(pe, topR) && !isNaN(n)) {
-      var same = 0;
-      for (var i = a.length - 1; i >= 0 && num(a[i].w) === n && unit(a[i].w) === unit(w); i--) same++;
-      if (same < need) return { up: false, wait: true, w: w, left: need - same };
-      var inc = /placa/i.test(w) ? 1 : /lado/i.test(w) ? 2.5 : 2;
-      return { up: true, w: w.replace(/\d+([.,]\d+)?/, fmtNum(n + inc)) };
-    }
-    return { up: false, w: w };
+  function startLoad(key, lo) {
+    var t0 = todayISO(), a = allEntries(key).filter(function (x) { return x.d !== t0; }).sort(function (x, y) { return x.d < y.d ? -1 : x.d > y.d ? 1 : 0; });
+    var pe = a[a.length - 1], best = null;
+    if (!pe) return null;
+    (pe.s && pe.s.length ? pe.s : [{ w: pe.w, r: pe.rm || pe.r }]).forEach(function (x) {
+      var n = num(x.w);
+      if (!isNaN(n) && num(x.r) >= lo && (!best || n > num(best.w))) best = x;
+    });
+    return (best || { w: pe.w }).w || null;
   }
   function warmupHTML(wtext, idx) {
     var n = num(wtext);
@@ -717,10 +709,8 @@
     h += '<div class="log">';
     if (pe) {
       h += '<div class="last">Última vez (' + fmt(pe.d) + "): " + esc(fmtSets(pe)) + (pe.n ? " · " + esc(pe.n) : "") + "</div>";
-      var sg = suggestion(key, topR);
-      if (sg && sg.up) h += '<div class="sug up">Você bateu ' + topR + ' reps em todas as séries. Sugestão: <b>' + esc(sg.w) + '</b> <button class="btn small" data-usesug="' + esc(sg.w) + '">Usar</button></div>';
-      else if (sg && sg.wait) h += '<div class="sug">Você bateu ' + topR + ' reps. Repita <b>' + esc(sg.w) + "</b> mais " + sg.left + (sg.left > 1 ? " sessões" : " sessão") + " antes de subir a carga.</div>";
-      else if (sg && topR) h += '<div class="sug">Mantenha <b>' + esc(sg.w) + "</b> e busque " + topR + " reps em todas as séries.</div>";
+      var sl = topR ? startLoad(key, rangeOf(it[1]).lo) : null;
+      if (sl) h += '<div class="sug up">Série 1: comece com <b>' + esc(sl) + '</b> (maior carga da última vez dentro da faixa) <button class="btn small" data-usesug="' + esc(sl) + '">Usar</button></div>';
       if (stagnant(key)) h += '<div class="sug">Sem evolução nas últimas 3 sessões. Considere um deload: use cerca de 10% menos de carga por uma semana e volte a subir depois.</div>';
     }
     h += '<div class="sin-h"><span></span><span>Carga</span><span>Reps</span></div>';
@@ -729,6 +719,7 @@
       var ph = (pe && pe.s && pe.s[i] && pe.s[i].r) || (pe && pe.r) || "reps";
       h += '<div class="srow"><b>' + (i + 1) + '</b><input type="text" data-f="w" data-i="' + i + '" value="' + esc(f.w) + '" placeholder="kg ou placas" autocomplete="off">' +
         '<input type="text" inputmode="numeric" data-f="r" data-i="' + i + '" value="' + esc(f.r) + '" placeholder="' + esc(ph) + '" autocomplete="off"></div>';
+      if (i < total - 1) h += '<div class="sug" data-nexthint="' + i + '" hidden></div>';
       var bf = bfields[i] || { w: "", r: "" }, showB = tech === "biall" || (tech === "bi" && i === total - 1);
       h += '<div class="srow bi-r" data-bi="' + i + '"' + (showB ? "" : " hidden") + '><b>+</b><input type="text" data-f="bw" data-i="' + i + '" value="' + esc(bf.w) + '" placeholder="carga bi-set" autocomplete="off">' +
         '<input type="text" inputmode="numeric" data-f="br" data-i="' + i + '" value="' + esc(bf.r) + '" placeholder="reps bi-set" autocomplete="off"></div>';
@@ -1131,6 +1122,14 @@
       toast("Carga sugerida aplicada");
       return;
     }
+    var hu = e.target.closest("[data-hint-use]");
+    if (hu) {
+      var hc = hu.closest(".ex");
+      hc.querySelectorAll('[data-f="w"]')[parseInt(hu.getAttribute("data-hint-use"), 10) + 1].value = hu.getAttribute("data-w");
+      drafts[hc.getAttribute("data-key")] = collect(hc);
+      hu.closest("[data-nexthint]").hidden = true;
+      return;
+    }
     var cf = e.target.closest("[data-copyfirst]");
     if (cf) {
       var cd = cf.closest(".ex"), cw = cd.querySelectorAll('[data-f="w"]'), cr = cd.querySelectorAll('[data-f="r"]');
@@ -1159,12 +1158,24 @@
     if (e.target.id === "start") startSession(current);
   });
   /* Guarda o que foi digitado (carga/reps) ao trocar de exercício, para não perder. */
+  /* Dica da próxima série: abaixo da faixa baixa a carga, no topo sobe, no meio mantém. */
+  function nextHint(card, i) {
+    var box = card.querySelector('[data-nexthint="' + i + '"]');
+    if (!box) return;
+    var it = dayItem(findDay(current), card.getAttribute("data-key")), rg = it && rangeOf(it[1]);
+    var w = card.querySelectorAll('[data-f="w"]')[i].value, r = num(card.querySelectorAll('[data-f="r"]')[i].value);
+    if (!rg || isNaN(r) || isNaN(num(w))) { box.hidden = true; return; }
+    var dir = r >= rg.hi ? 1 : r < rg.lo ? -1 : 0, nw = stepW(w, dir);
+    box.hidden = false;
+    box.innerHTML = "Série " + (i + 2) + ": " + (dir ? (dir > 0 ? "subir" : "baixar") + " para <b>" + esc(nw) + '</b> <button class="btn small" data-hint-use="' + i + '" data-w="' + esc(nw) + '">Usar</button>' : "mantenha <b>" + esc(w) + "</b>");
+  }
   $("day").addEventListener("input", function (e) {
     var f = e.target.getAttribute && e.target.getAttribute("data-f");
     var card = e.target.closest && e.target.closest(".ex");
     if (!f || !card) return;
     if ((f === "r" || f === "dr" || f === "br") && /\D/.test(e.target.value)) e.target.value = e.target.value.replace(/\D/g, "");
     drafts[card.getAttribute("data-key")] = collect(card);
+    if (f === "r") nextHint(card, parseInt(e.target.getAttribute("data-i"), 10));
     if (f === "w" && e.target.getAttribute("data-i") === "0") {
       var day = findDay(current), wb = $("warm-body");
       if (wb) wb.innerHTML = warmupHTML(e.target.value, focusIdx(day));
