@@ -444,5 +444,12 @@ var DAYS_5 = [
     ["stiff", "3x10-12"], ["mesa-flexora", "3x10-12"], ["flexora-sentada", "3x10-12"], ["extensora", "3x12-15"], ["abdutora", "3x12-15"], ["panturrilha-sentado", "4x12-15"], ["flexao-lateral", "3x10-12 por lado"], ["woodchop-polia", "3x10-12 por lado"] ] },
   { id: "dom", d: "Dom", t: "Off", l: "", c: "rest", title: "Domingo · Descanso", sub: "Recuperação", items: [] }
 ];
+/* Terceira divisão: PPL com folga na quinta (push B na sexta, pull B no sábado). Pernas 1x por semana. */
+var DAYS_PPL5 = [
+  DAYS_PPL[0], DAYS_PPL[1], DAYS_PPL[2], DAYS_5[3],
+  Object.assign({}, DAYS_PPL[3], { id: "sex", d: "Sex", title: "Sexta · Push B" }),
+  Object.assign({}, DAYS_PPL[4], { id: "sab", d: "Sáb", title: "Sábado · Pull B", items: DAYS_PPL[4].items.concat([["flexao-lateral", "3x10-12 por lado"], ["woodchop-polia", "3x10-12 por lado"]]) }),
+  DAYS_5[6]
+];
 var DAYS = DAYS_PPL;
-try { if (JSON.parse(localStorage.getItem("meutreino:v1")).settings.plan === "split5") DAYS = DAYS_5; } catch (e) {}
+try { var PL = JSON.parse(localStorage.getItem("meutreino:v1")).settings.plan; if (PL === "split5") DAYS = DAYS_5; else if (PL === "ppl5") DAYS = DAYS_PPL5; } catch (e) {}
