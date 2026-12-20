@@ -419,7 +419,7 @@ var DAYS_PPL = [
   { id: "ter", d: "Ter", t: "Pull", l: "A", c: "pull", title: "Terça · Pull A", sub: "Puxada como exercício principal", items: [
     ["puxada", "3x6-10"], ["remada-horiz", "3x8-10"], ["remada-unilat", "3x10-12"], ["crucifixo-inverso", "3x12-15"], ["rosca-direta", "3x8-10"], ["rosca-martelo", "3x10-12"] ] },
   { id: "qua", d: "Qua", t: "Legs", l: "Pesado", c: "legs", title: "Quarta · Legs A", sub: "Dia pesado", items: [
-    ["agachamento", "3x6-8"], ["stiff", "3x8-10"], ["extensora", "3x10-12"], ["mesa-flexora", "3x10-12"], ["adutora", "3x12-15"], ["panturrilha-pe", "4x12-15"] ] },
+    ["agachamento", "3x6-8"], ["extensora", "3x10-12"], ["stiff", "3x8-10"], ["mesa-flexora", "3x10-12"], ["adutora", "3x12-15"], ["panturrilha-pe", "4x12-15"] ] },
   { id: "qui", d: "Qui", t: "Push", l: "Leve", c: "push", title: "Quinta · Push B", sub: "Outros ângulos e mais repetições", items: [
     ["supino-inc-barra", "3x8-10"], ["supino-reto", "3x10-12"], ["crossover-polia", "3x12-15"], ["des-maq", "3x10-12"], ["elev-lat-polia", "3x12-15"], ["triceps-testa", "3x10-12"], ["crunch-polia", "3x10-12"], ["elevacao-pernas", "3x10-15"] ] },
   { id: "sex", d: "Sex", t: "Pull", l: "B", c: "pull", title: "Sexta · Pull B", sub: "Remada horizontal como exercício principal", items: [
