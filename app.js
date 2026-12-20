@@ -1055,6 +1055,7 @@
     sel.value = String(val);
   }
   function renderSettings() {
+    $("set-plan").value = state.settings.plan || "ppl6";
     fillRest("set-rest", state.settings.rest);
     fillRest("set-main", state.settings.restMain);
     fillRest("set-acc", state.settings.restAcc);
@@ -1075,6 +1076,12 @@
       persist(state);
       if (sess) { sess.restAlerted = false; saveSess(); tick(); }
     });
+  });
+  $("set-plan").addEventListener("change", function (e) {
+    if (sess && !confirm("Há um treino em andamento. Trocar o plano mesmo assim?")) { e.target.value = state.settings.plan || "ppl6"; return; }
+    state.settings.plan = e.target.value;
+    persist(state);
+    location.reload();
   });
   $("set-mode").addEventListener("change", function (e) {
     state.settings.restMode = e.target.value === "fixed" ? "fixed" : "auto";

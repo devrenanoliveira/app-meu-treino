@@ -333,6 +333,15 @@ var EX = {
     e: "Mantenha o quadril no banco como se uma mão o empurrasse para baixo.",
     x: "Levantar o quadril para completar a repetição."
   },
+  "flexora-sentada": {
+    n: "Cadeira flexora (sentada)", m: "Posteriores de coxa",
+    s: ["Sente com as costas apoiadas e o rolo acima dos calcanhares.",
+        "Ajuste o apoio das coxas para o quadril não levantar.",
+        "Dobre os joelhos puxando os calcanhares para baixo do assento.",
+        "Volte devagar até quase estender."],
+    e: "Pense em puxar os calcanhares para baixo, sem tirar o quadril do banco.",
+    x: "Jogar o tronco para a frente para ajudar no movimento."
+  },
   "adutora": {
     n: "Cadeira adutora", m: "Adutores (parte interna da coxa)",
     s: ["Sente com as costas apoiadas e ajuste a abertura inicial das pernas para um alongamento confortável.",
@@ -399,7 +408,7 @@ var EX = {
 };
 
 /* ---------- Treinos por dia ---------- */
-var DAYS = [
+var DAYS_PPL = [
   { id: "seg", d: "Seg", t: "Push", l: "Pesado", c: "push", title: "Segunda · Push A", sub: "Dia pesado", items: [
     ["supino-inc-barra", "3x8-10"],
     ["supino-reto", "3x6-8", { d: "23/11", w: "30 kg", r: "8", n: "drop na última" }],
@@ -419,3 +428,21 @@ var DAYS = [
     ["leg-press", "3x10-12"], ["afundo", "3x10-12 por perna"], ["mesa-flexora", "3x10-12"], ["extensora", "2x12-15"], ["abdutora", "3x12-15"], ["panturrilha-sentado", "4x12-15"], ["flexao-lateral", "3x10-12 por lado"], ["woodchop-polia", "3x10-12 por lado"] ] },
   { id: "dom", d: "Dom", t: "Off", l: "", c: "rest", title: "Domingo · Descanso", sub: "Recuperação", items: [] }
 ];
+
+/* Divisão alternativa de 5 dias (push, pull, legs, folga, upper, lower). A escolha fica em Ajustes. */
+var DAYS_5 = [
+  { id: "seg", d: "Seg", t: "Push", l: "", c: "push", title: "Segunda · Push", sub: "Peito, ombro e tríceps", items: [
+    ["supino-inc-barra", "3x8-10"], ["supino-reto", "3x6-8"], ["voador", "3x10-12"], ["des-halt", "3x8-10"], ["elev-lat", "3x12-15"], ["triceps-polia", "3x10-12"], ["triceps-testa", "3x10-12"], ["crunch-polia", "3x10-12"], ["elevacao-pernas", "3x10-15"] ] },
+  { id: "ter", d: "Ter", t: "Pull", l: "", c: "pull", title: "Terça · Pull", sub: "Costas e bíceps", items: [
+    ["puxada", "3x6-10"], ["remada-horiz", "3x8-10"], ["remada-unilat", "3x10-12"], ["crucifixo-inverso", "3x12-15"], ["rosca-direta", "3x8-10"], ["rosca-martelo", "3x10-12"] ] },
+  { id: "qua", d: "Qua", t: "Legs", l: "", c: "legs", title: "Quarta · Legs", sub: "Foco em quadríceps", items: [
+    ["agachamento", "3x6-8"], ["leg-press", "3x10-12"], ["extensora", "3x10-12"], ["stiff", "3x8-10"], ["mesa-flexora", "3x10-12"], ["panturrilha-pe", "4x12-15"] ] },
+  { id: "qui", d: "Qui", t: "Off", l: "", c: "rest", title: "Quinta · Descanso", sub: "Cardio leve de 1 hora, se quiser", items: [] },
+  { id: "sex", d: "Sex", t: "Upper", l: "", c: "push", title: "Sexta · Upper", sub: "Parte de cima completa", items: [
+    ["supino-reto", "3x10-12"], ["crossover-polia", "3x12-15"], ["remada-horiz", "3x6-8"], ["puxada-neutra", "3x10-12"], ["rosca-scott", "3x10-12"], ["rosca-alternada", "3x10-12"], ["triceps-polia", "3x10-12"], ["triceps-testa", "3x10-12"], ["elev-lat-polia", "3x12-15"] ] },
+  { id: "sab", d: "Sáb", t: "Lower", l: "", c: "legs", title: "Sábado · Lower", sub: "Foco em posterior e glúteo", items: [
+    ["stiff", "3x10-12"], ["mesa-flexora", "3x10-12"], ["flexora-sentada", "3x10-12"], ["extensora", "3x12-15"], ["abdutora", "3x12-15"], ["panturrilha-sentado", "4x12-15"], ["flexao-lateral", "3x10-12 por lado"], ["woodchop-polia", "3x10-12 por lado"] ] },
+  { id: "dom", d: "Dom", t: "Off", l: "", c: "rest", title: "Domingo · Descanso", sub: "Recuperação", items: [] }
+];
+var DAYS = DAYS_PPL;
+try { if (JSON.parse(localStorage.getItem("meutreino:v1")).settings.plan === "split5") DAYS = DAYS_5; } catch (e) {}
