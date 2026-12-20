@@ -640,7 +640,8 @@
       var n = num(x.w);
       if (!isNaN(n) && num(x.r) >= lo && (!best || n > num(best.w))) best = x;
     });
-    return (best || { w: pe.w }).w || null;
+    var w0 = (best || { w: pe.w }).w || null;
+    return best && pe.rir >= 3 ? { w: stepW(w0, 1), easy: true } : w0 && { w: w0 };
   }
   function warmupHTML(wtext, idx) {
     var n = num(wtext);
@@ -687,7 +688,7 @@
     var g = function (f) { return card.querySelector('[data-f="' + f + '"]').value; };
     var bws = card.querySelectorAll('[data-f="bw"]'), brs = card.querySelectorAll('[data-f="br"]'), b = [];
     for (var j = 0; j < bws.length; j++) b.push({ w: bws[j].value, r: brs[j].value });
-    return { s: s, t: g("t"), dw: g("dw"), dr: g("dr"), bx: g("bx"), b: b };
+    return { s: s, rir: g("rir"), t: g("t"), dw: g("dw"), dr: g("dr"), bx: g("bx"), b: b };
   }
 
   function exHTML(day, it) {
@@ -701,6 +702,7 @@
     for (var q = 0; q < total; q++) bfields.push({ w: "", r: "" });
     if (dr) bfields = dr.b; else if (bs.s) bs.s.forEach(function (x, q2) { if (bfields[q2]) bfields[q2] = x; }); else if (bs.w || bs.r) bfields[total - 1] = { w: bs.w || "", r: bs.r || "" };
     var bx = dr ? dr.bx : bs.x || "";
+    var rir = dr ? dr.rir : te && te.rir != null ? String(te.rir) : "";
     var steps = ex.s.map(function (s) { return "<li>" + esc(s) + "</li>"; }).join("");
     var h = '<article class="ex" data-key="' + key + '" data-done="' + (!!te) + '">';
     h += '<div class="ex-top"><div class="ex-main"><div class="ex-name">' + esc(ex.n) + (te ? '<span class="badge">Salvo hoje</span>' : "") +
@@ -708,9 +710,9 @@
     h += '<div class="sets-row">' + setsRow(day, it) + "</div>";
     h += '<div class="log">';
     if (pe) {
-      h += '<div class="last">Última vez (' + fmt(pe.d) + "): " + esc(fmtSets(pe)) + (pe.n ? " · " + esc(pe.n) : "") + "</div>";
+      h += '<div class="last">Última vez (' + fmt(pe.d) + "): " + esc(fmtSets(pe)) + (pe.n ? " · " + esc(pe.n) : "") + (pe.rir != null ? " · sobraram " + (pe.rir >= 3 ? "3+" : pe.rir) : "") + "</div>";
       var sl = topR ? startLoad(key, rangeOf(it[1]).lo) : null;
-      if (sl) h += '<div class="sug up">Série 1: comece com <b>' + esc(sl) + '</b> (maior carga da última vez dentro da faixa) <button class="btn small" data-usesug="' + esc(sl) + '">Usar</button></div>';
+      if (sl) h += '<div class="sug up">Série 1: comece com <b>' + esc(sl.w) + "</b> (" + (sl.easy ? "você terminou com 3 ou mais reps sobrando" : "maior carga da última vez dentro da faixa") + ') <button class="btn small" data-usesug="' + esc(sl.w) + '">Usar</button></div>';
       if (stagnant(key)) h += '<div class="sug">Sem evolução nas últimas 3 sessões. Considere um deload: use cerca de 10% menos de carga por uma semana e volte a subir depois.</div>';
     }
     h += '<div class="sin-h"><span></span><span>Carga</span><span>Reps</span></div>';
@@ -724,6 +726,8 @@
       h += '<div class="srow bi-r" data-bi="' + i + '"' + (showB ? "" : " hidden") + '><b>+</b><input type="text" data-f="bw" data-i="' + i + '" value="' + esc(bf.w) + '" placeholder="carga bi-set" autocomplete="off">' +
         '<input type="text" inputmode="numeric" data-f="br" data-i="' + i + '" value="' + esc(bf.r) + '" placeholder="reps bi-set" autocomplete="off"></div>';
     }
+    h += '<label class="tech">Reps sobrando na última série<select data-f="rir"><option value="">—</option>' +
+      [["0", "0 (cheguei na falha)"], ["1", "1"], ["2", "2"], ["3", "3 ou mais (estava fácil)"]].map(function (o) { return '<option value="' + o[0] + '"' + (rir === o[0] ? " selected" : "") + ">" + o[1] + "</option>"; }).join("") + "</select></label>";
     h += '<label class="tech">Técnica<select data-f="t"><option value=""' + (tech === "" ? " selected" : "") + '>Nenhuma</option>' +
       '<option value="drop"' + (tech === "drop" ? " selected" : "") + '>Drop set na última série</option>' +
       '<option value="bi"' + (tech === "bi" ? " selected" : "") + '>Bi-set só na última série</option>' +
@@ -857,6 +861,7 @@
     sets.forEach(function (x) { if (!firstW && x.w) firstW = x.w; if (x.r) { rs.push(x.r); rm = Math.max(rm, num(x.r) || 0); } });
     var list = state.logs[key] || [];
     var t = todayISO(), entry = { d: t, w: firstW, r: rs.join("/"), rm: rm, n: c.t === "drop" ? "drop na última" : c.t === "bi" ? "bi-set na última" : c.t === "biall" ? "bi-set em todas as séries" : "", s: sets }, found = false;
+    if (c.rir !== "") entry.rir = parseInt(c.rir, 10);
     if (c.t === "drop" && (c.dw.trim() || c.dr.trim())) entry.dr = { w: c.dw.trim(), r: c.dr.trim() };
     if (c.t === "bi" || c.t === "biall") {
       var bsets = c.b.map(function (x, q) { var on = c.t === "biall" || q === c.b.length - 1; return on ? { w: x.w.trim(), r: x.r.trim() } : { w: "", r: "" }; });
